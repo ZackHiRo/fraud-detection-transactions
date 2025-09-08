@@ -1,0 +1,27 @@
+import numpy as np
+from sklearn.metrics import (
+    average_precision_score, roc_auc_score, precision_recall_curve, confusion_matrix
+)
+
+
+def eval_probs(y_true, y_prob, threshold=0.5):
+    ap = average_precision_score(y_true, y_prob)  # PR-AUC (primary for imbalance)
+    roc = roc_auc_score(y_true, y_prob)
+    y_pred = (y_prob >= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+
+    return {"pr_auc": ap, "roc_auc": roc, "tp": int(tp), "fp": int(fp),
+            "tn": int(tn), "fn": int(fn)}
+
+
+def find_threshold(y_true, y_prob, cost_fp=1, cost_fn=25):
+    # choose threshold minimizing expected business cost
+    precisions, recalls, thresholds = precision_recall_curve(y_true, y_prob)
+    best = (None, float("inf"))
+    for t in thresholds:
+        y_pred = (y_prob >= t).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y_true, y_pred).ravel()
+        cost = cost_fp*fp + cost_fn*fn
+        if cost < best[1]:
+            best = (float(t), float(cost))
+    return {"best_threshold": best[0], "min_cost": best[1]}
