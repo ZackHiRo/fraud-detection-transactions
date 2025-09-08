@@ -85,7 +85,3 @@ From a representative run on the Kaggle dataset split:
 
 Why it matters: At similar recall, XGBoost reduces false positives and overall business cost; it’s the recommended production model here.
 
-## SQL (optional, feature engineering at source)
-`notebooks/` and the README include an example SQL snippet for velocity features (counts/sums over 24h windows). In practice you can compute aggregates in your warehouse and join at scoring time.
-
-## Repository structure
